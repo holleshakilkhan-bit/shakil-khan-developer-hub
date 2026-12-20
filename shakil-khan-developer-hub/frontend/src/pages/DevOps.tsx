@@ -1,0 +1,1 @@
+export function DevOps(){return <section><h2 className='text-2xl font-bold'>DevOps</h2><p className='opacity-70'>DEMO DATA — connect API for live data. See preview HTML for full interactive module.</p></section>}

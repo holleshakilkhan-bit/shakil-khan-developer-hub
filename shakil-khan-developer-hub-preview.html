@@ -1,0 +1,74 @@
+<!doctype html>
+<html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>SHAKIL KHAN – DEVELOPER HUB</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;background:var(--bg);color:var(--tx)}
+:root{--bg:#070b24;--panel:#10163a;--panel2:#151d4d;--tx:#eef1ff;--mut:#9aa6d6;--acc:#6d5cff;--acc2:#00c2ff;--ok:#22c55e;--warn:#f59e0b;--bd:#26306b}
+body.light{--bg:#eef1ff;--panel:#fff;--panel2:#f4f6ff;--tx:#141a3d;--mut:#5a648f;--bd:#d6dcff}
+header{position:sticky;top:0;z-index:20;background:linear-gradient(120deg,#0a0f33,#2a1666);color:#fff;padding:18px 16px 14px}
+header h1{margin:0;font-size:22px}header h1 span{background:linear-gradient(90deg,#38bdf8,#a78bfa);-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{margin:4px 0 0;color:#c7cdf5;font-size:12px;letter-spacing:2px}
+.top{display:flex;gap:8px;margin-top:12px}.top input{flex:1;padding:11px 14px;border-radius:12px;border:1px solid var(--bd);background:rgba(255,255,255,.08);color:#fff}
+button{cursor:pointer;border:0;border-radius:12px;padding:11px 14px;background:linear-gradient(90deg,var(--acc),var(--acc2));color:#fff;font-weight:700}
+button.ghost{background:var(--panel2);color:var(--tx);border:1px solid var(--bd)}
+.wrap{display:flex;max-width:1280px;margin:auto}
+nav.side{display:none;width:230px;padding:16px;flex-direction:column;gap:6px}
+nav.side button{text-align:left;background:transparent;color:var(--tx);font-weight:600}
+nav.side button.on{background:linear-gradient(90deg,var(--acc),#4338ca);color:#fff}
+main{flex:1;padding:16px 14px 96px;min-width:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}
+.card{background:var(--panel);border:1px solid var(--bd);border-radius:18px;padding:16px;margin-bottom:12px}
+.card h3{margin:0 0 8px}.mut{color:var(--mut);font-size:13px}.big{font-size:30px;font-weight:800}
+.badge{display:inline-block;padding:2px 9px;border-radius:99px;background:#f59e0b33;color:var(--warn);font-size:11px;font-weight:800}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.row input{flex:1;min-width:140px;padding:11px;border-radius:12px;border:1px solid var(--bd);background:var(--panel2);color:var(--tx)}
+.item{display:flex;gap:10px;align-items:center;justify-content:space-between;padding:11px 0;border-bottom:1px solid var(--bd)}
+pre{background:#0a0f2e;color:#a5f3fc;padding:14px;border-radius:14px;overflow:auto;font-size:13px}
+.bar{height:10px;background:var(--panel2);border-radius:99px;overflow:hidden}.bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc2),var(--ok))}
+a{color:var(--acc2);font-weight:700;text-decoration:none}
+nav.bottom{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;overflow-x:auto;background:var(--panel);border-top:1px solid var(--bd);padding:8px}
+nav.bottom button{flex:1 0 auto;background:transparent;color:var(--mut);font-size:11px;padding:8px 10px}
+nav.bottom button.on{color:#fff;background:linear-gradient(90deg,var(--acc),#4338ca)}
+@media(min-width:900px){nav.side{display:flex}nav.bottom{display:none}main{padding-bottom:30px}}
+</style></head><body>
+<header><h1>SHAKIL KHAN <span>DEVELOPER HUB</span></h1><p>PLAN · BUILD · SHIP TOGETHER</p>
+<div class="top"><input id="q" placeholder="Search projects, tasks, prompts…" oninput="render()"><button onclick="document.body.classList.toggle('light');localStorage.sk_theme=document.body.className">Theme</button></div></header>
+<div class="wrap"><nav class="side" id="side"></nav><main id="main"></main></div>
+<nav class="bottom" id="bottom"></nav>
+<script>
+if(localStorage.sk_theme)document.body.className=localStorage.sk_theme;
+const MODULES=[["dashboard","Dashboard"],["workspace","Workspace"],["studio","Studio"],["ailab","AI Lab"],["database","Database"],["devops","DevOps"],["learning","Learning"]];
+let page="dashboard";
+const seed={projects:[{n:"SmartLekha AI",s:"Live",p:85},{n:"SmartDev Studio Web",s:"Live",p:70},{n:"Developer Hub",s:"Building",p:40}],
+tasks:[{t:"Developer Hub dashboard shesh kora",done:false},{t:"SmartLekha notun tool test",done:false},{t:"YouTube Shorts upload 19:17",done:true}],
+goals:[{t:"Aaj 1ta feature ship",done:false},{t:"30 minute learning",done:false}],
+notes:[{t:"Backup niyom",b:"Guruttopurno kaajer por JSON Backup download rakho."}],
+prompts:[{t:"Code review",b:"Review this code for bugs, security and performance. Explain in Bangla."},{t:"Debug help",b:"Find root cause and give minimal fix with test steps."}],
+snippets:[{t:"Express health route",b:"app.get('/health',(_req,res)=>res.json({ok:true}));"}],
+learn:[{t:"HTML/CSS/JavaScript",done:true},{t:"React + TypeScript",done:false},{t:"Node + Express + Prisma",done:false},{t:"PostgreSQL + Deployment",done:false}]};
+let db;try{db=JSON.parse(localStorage.sk_hub)||structuredClone(seed)}catch(e){db=structuredClone(seed)}
+const save=()=>localStorage.sk_hub=JSON.stringify(db);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function nav(){const h=MODULES.map(m=>`<button class="${page===m[0]?'on':''}" onclick="page='${m[0]}';render()">${m[1]}</button>`).join("");side.innerHTML=h;bottom.innerHTML=h}
+function filtered(arr){const q=document.getElementById('q').value.toLowerCase();return arr.filter(x=>JSON.stringify(x).toLowerCase().includes(q))}
+function checkList(key,title){return `<div class="card"><h3>${title}</h3>${filtered(db[key]).map(x=>{const i=db[key].indexOf(x);return `<div class="item"><label><input type="checkbox" ${x.done?'checked':''} onchange="db.${key}[${i}].done=this.checked;save();render()"> ${esc(x.t)}</label><button class="ghost" onclick="db.${key}.splice(${i},1);save();render()">x</button></div>`}).join("")||'<p class="mut">Kichu pawa jayni.</p>'}
+<div class="row"><input id="add_${key}" placeholder="Notun jog koro…"><button onclick="addItem('${key}')">+ Add</button></div></div>`}
+function addItem(k){const v=document.getElementById('add_'+k).value.trim();if(!v)return;db[k].push(['notes','prompts','snippets'].includes(k)?{t:v,b:''}:{t:v,done:false});save();render()}
+function cards(key,title){return `<div class="card"><h3>${title}</h3>${filtered(db[key]).map(x=>{const i=db[key].indexOf(x);return `<div class="item"><div><b>${esc(x.t)}</b><div class="mut">${esc(x.b||'')}</div></div><button class="ghost" onclick="navigator.clipboard&&navigator.clipboard.writeText(db.${key}[${i}].b);alert('Copied')">Copy</button></div>`}).join("")}
+<div class="row"><input id="add_${key}" placeholder="Notun title…"><button onclick="addItem('${key}')">+ Add</button></div></div>`}
+function render(){nav();let h="";
+if(page==="dashboard"){const done=db.tasks.filter(t=>t.done).length;h=`<h2>Assalamu alaikum, Khan</h2><p class="mut">ShakilKhan11265 · Jessore, Bangladesh <span class="badge">DEMO DATA — sample, not real stats</span></p>
+<div class="grid"><div class="card"><div class="mut">Active Projects</div><div class="big">${db.projects.length}</div></div><div class="card"><div class="mut">Tasks Done</div><div class="big">${done}/${db.tasks.length}</div></div><div class="card"><div class="mut">Learning</div><div class="big">${db.learn.filter(x=>x.done).length}/${db.learn.length}</div></div><div class="card"><div class="mut">Prompts</div><div class="big">${db.prompts.length}</div></div></div>
+${checkList('goals','Daily Goals')}${checkList('tasks','Recent Tasks')}
+<div class="card"><h3>Project Progress</h3>${db.projects.map(p=>`<p>${esc(p.n)} <span class="badge">${esc(p.s)}</span></p><div class="bar"><i style="width:${p.p}%"></i></div>`).join("")}</div>`}
+if(page==="workspace"){h=`<h2>Workspace</h2><div class="card"><h3>Projects</h3>${filtered(db.projects).map(p=>{const i=db.projects.indexOf(p);return `<div class="item"><div><b>${esc(p.n)}</b> <span class="badge">${esc(p.s)}</span><div class="bar" style="width:180px;margin-top:6px"><i style="width:${p.p}%"></i></div></div><button class="ghost" onclick="db.projects.splice(${i},1);save();render()">x</button></div>`}).join("")}
+<div class="row"><input id="newproj" placeholder="Project name…"><button onclick="let v=newproj.value.trim();if(v){db.projects.push({n:v,s:'Building',p:10});save();render()}">+ Project</button></div></div>
+${checkList('tasks','Task Management')}${cards('notes','Notes & Documentation')}
+<div class="card"><h3>Calendar</h3><p class="mut">Daily: YouTube Shorts 19:17 · News 09:42 · Morning summary 08:58 (Asia/Dhaka)</p></div>`}
+if(page==="studio"){h=`<h2>Studio</h2><div class="grid"><div class="card"><h3>Frontend</h3><p class="mut">React · TypeScript · Tailwind CSS</p><a href="https://smartlekha-ai.vercel.app">SmartLekha AI</a></div><div class="card"><h3>Backend</h3><p class="mut">Node.js · Express · REST API</p><a href="https://smartdev-studio-web-production.up.railway.app/">SmartDev Studio Web</a></div><div class="card"><h3>UI/UX Resources</h3><p class="mut">Figma designs, dark premium dashboard style</p></div></div>${cards('snippets','Code Snippets')}`}
+if(page==="ailab"){h=`<h2>AI Lab</h2>${cards('prompts','Prompt Library')}<div class="card"><h3>Debugging Notes</h3><p class="mut">Error, root cause, minimal fix, test — ei order-e note rakho.</p></div><div class="card"><h3>AI Project Ideas</h3><p>WhatsApp AI agent · Bangla caption tool · School automation</p></div>`}
+if(page==="database"){h=`<h2>Database</h2><div class="card"><h3>Schema (Prisma)</h3><pre>model Project {\n  id String @id @default(cuid())\n  name String\n  status String @default("Building")\n  progress Int @default(0)\n  tasks Task[]\n}</pre></div><div class="card"><h3>SQL Practice</h3><pre>SELECT status, COUNT(*) AS total\nFROM "Project" GROUP BY status;</pre><button onclick="alert('Answer: status onujayi project count')">Answer dekho</button></div><div class="card"><h3>API Documentation</h3><pre>GET /api/projects\nPOST /api/projects\nPATCH /api/tasks/:id\nDELETE /api/notes/:id</pre></div>`}
+if(page==="devops"){h=`<h2>DevOps</h2><div class="card"><h3>GitHub</h3><p><a href="https://github.com/holleshakilkhan-bit">github.com/holleshakilkhan-bit</a></p></div>${checkList('goals','Testing Checklist')}<div class="card"><h3>Deployment Records</h3><p class="mut">SmartLekha: Vercel · SmartDev Studio Web: Railway trial · Portfolio: Netlify</p></div><div class="card"><h3>Maintenance Logs</h3><p class="mut">Backup download, dependency update, error log check — soptahe ekbar.</p></div>`}
+if(page==="learning"){const pct=Math.round(db.learn.filter(x=>x.done).length/db.learn.length*100);h=`<h2>Learning Center</h2><div class="card"><h3>Roadmap Progress — ${pct}%</h3><div class="bar"><i style="width:${pct}%"></i></div></div>${checkList('learn','Beginner to Advanced Roadmap')}<div class="card"><h3>Practice Challenge</h3><p>Aaj: ekta REST API banao — GET /api/projects, browser-e test koro.</p></div>`}
+main.innerHTML=h}
+render();
+</script></body></html>
